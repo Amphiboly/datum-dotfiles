@@ -27,6 +27,11 @@ _: {
         # instead of an in-tree .git). Same reasoning as .git above.
         "/git"
 
+        # Plaintext sops staging (datum/secrets.dec, later nostrum/secrets.dec):
+        # each machine edits only its own secrets, so the plaintext never
+        # leaves the machine (decided 2026-11-28).
+        "**/secrets.dec"
+
         # Nix build outputs and dev-shell caches
         "**/result"
         "**/result-*"
