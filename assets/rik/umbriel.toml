@@ -305,7 +305,7 @@ disable_while_typing = true
 "Mod+W" = { action = "column-toggle-tabbed", repeat = false }
 "Mod+Alt+Right" = "column-focus-tab-next"
 "Mod+Alt+Left" = "column-focus-tab-previous"
-"Mods+WheelUp" = "window-focus-left"
+"Mod+WheelUp" = "window-focus-left"
 "Mod+WheelDown" = "window-focus-right"
 "Mod+O" = { action = "overview-toggle", repeat = false }
 # added by rik: pan the strip, the only way to see the middle of a column
