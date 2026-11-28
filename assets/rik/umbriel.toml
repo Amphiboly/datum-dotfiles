@@ -166,6 +166,7 @@ radius = 3
 # Draw the border on every decorated, non-urgent, non-fullscreen window, not
 # just the focused one (overview cards included).
 # border_unfocused = true
+# Window rules can override this with border_effect_unfocused = true or false.
 # For a screen effect only while an output is shared (a portal screen share or a
 # screenshot), include /usr/share/umbriel/effects/screen/vignette/effect.toml and
 # set screen_cast = "vignette" in [effects]; add in_capture = true for viewers to see it.
@@ -189,9 +190,8 @@ disable_while_typing = true
 
 # Focus can follow the pointer across tiled, floating, and pinned windows.
 #
-# added by rik
-[input.focus]
-follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses after layout and workspace changes.
+# [input.focus]
+# follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses after layout and workspace changes.
 # hover_raises = false # Hover focuses only; clicks and keybinds raise.
 
 # Confine touch input to one display.
@@ -305,7 +305,7 @@ follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses a
 "Mod+W" = { action = "column-toggle-tabbed", repeat = false }
 "Mod+Alt+Right" = "column-focus-tab-next"
 "Mod+Alt+Left" = "column-focus-tab-previous"
-"Mod+WheelUp" = "window-focus-left"
+"Mods+WheelUp" = "window-focus-left"
 "Mod+WheelDown" = "window-focus-right"
 "Mod+O" = { action = "overview-toggle", repeat = false }
 # added by rik: pan the strip, the only way to see the middle of a column
@@ -362,9 +362,9 @@ follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses a
 # gap. Other layouts skip presets above 1.0.
 extent_presets = [0.333, 0.5, 0.667, 1.0, 2.0]
 
-# What a tiled window's own maximize button does: "column" fills the column,
-# "edges" fills the usable area without struts, gaps, or borders. The
-# window-toggle-maximize action is unaffected.
+# What a tiled or stacking window's own maximize button does: "column" uses
+# normal layout maximize; "edges" fills the usable area without struts, gaps,
+# or borders. The window-toggle-maximize action is unaffected.
 # client_maximize = "column"
 
 [layout.stacking]
@@ -388,6 +388,7 @@ default_extent_fraction = 0.5
 # [appearance.tab_bar]
 # style = "titles"         # "indicator" draws thin slots without titles
 # height = 24
+# gap = -1                 # space between bar and window; -1 follows layout.gap
 # font = "sans 10"
 # visible = true           # false hides every bar; tabs keep working
 # hide_when_single = false
@@ -403,12 +404,6 @@ default_extent_fraction = 0.5
 # [[window_rule]]
 # match.app_id = "^io[.]github[.]nokse22[.]high-tide$"
 # border_effect_unfocused = true
-# A shown scratchpad hides when you click or focus a window behind it. Turn this off to keep it up instead.
-# modal = false
-# A shown scratchpad hides when you switch workspace. Turn this on to keep it up across workspaces.
-# sticky = true
-# Tile the scratchpad's windows instead of floating them; takes the [[workspace]] layout keys.
-# layout.mode = "dwindle"
 
 # Blur windows over the cached wallpaper blur. Set blur_optimized = false to
 # include overlapping windows behind them, at a GPU cost on every frame that
@@ -510,7 +505,7 @@ default_floating_size_px = { width = 860, height = 840 }
 # background_render = true
 
 # Keep matching windows visible locally but absent from screenshots and recordings.
-# See docs/user/window-rules.md#capture-protection.
+# https://docs.noctalia.dev/umbriel/window-rules-behavior/#hide-a-window-from-screenshots
 # [[window_rule]]
 # match.app_id = "^private-app$"
 # block_capture = true
@@ -521,6 +516,13 @@ default_floating_size_px = { width = 860, height = 840 }
 # match.is_dialog = true
 # attach_to_parent = false
 
+# Size a window differently on each monitor. match.output accepts a connector
+# name ("HDMI-A-1") or a monitor descriptor as `umbriel outputs` prints it.
+# [[window_rule]]
+# match.app_id = "^obsidian$"
+# match.output = "AU Optronics"
+# default_scrolling_extent = 1
+ 
 # Named scratchpads can launch an application when toggled while empty.
 # [[scratchpad]]
 # name = "music"
@@ -576,7 +578,7 @@ blur_optimized = true
 
 # Panels, the dock, notifications and OSDs open over windows, so they blur the
 # live content behind them. The bar and desktop widgets sit on the wallpaper and
-# keep the cached wallpaper blur.[[layer_rule]]
+# keep the cached wallpaper blur.
 [[layer_rule]]
 match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$"
 blur_optimized = true
@@ -615,7 +617,7 @@ action = "overview-open"
 # [[layer_rule]]
 # match.namespace = "^vicinae$"
 # dim_behind = 0.5
-# Window rules accept dim_behind too; see docs/user/window-rules.md.
+# Window rules accept dim_behind too: https://docs.noctalia.dev/umbriel/window-rules-appearance/#dim-behind
 
 # ==============================================================================
 # Cheatsheet
