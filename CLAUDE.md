@@ -85,10 +85,17 @@ mode and dies looking for `<nixos-config>`.
   ships a flake with `packages.*` and a full `nixosModules.default` (systemd
   unit, D-Bus and polkit policy, PAM wiring). It is a flake input; configure it
   through `services.gaze.*`. Never `curl | sh`.
-- Gaze on NixOS: `gaze doctor` reports `pam_gaze.so is not installed where PAM
-can load it` as an error. This is a FALSE POSITIVE — it probes FHS paths like
-  `/lib/security`, which do not exist here, while NixOS references PAM modules
-  by absolute store path. Do not "reinstall the base package" in response.
+- `gaze doctor`: run it as rik from the graphical session, not with sudo.
+  Under sudo its "Camera session" check looks for root's PipeWire session
+  (`/run/user/0/pipewire-0`), finds none, and reports an error that means
+  nothing. As rik it is clean (since 0.6.0: 0 errors; it also shows which
+  node `usb:0408:5251` resolves to). Two lines are expected: the "State
+  storage" warning (the TPM-sealed key has no PCR policy; `/var/lib/gaze`
+  is on LUKS via `/persist`, which is the protection it asks for) and
+  "Keyring: off" (an optional feature not in use). Before 0.6.0 it also
+  falsely reported `pam_gaze.so is not installed` (it probed FHS paths);
+  if that ever comes back, it is still false: NixOS references PAM
+  modules by store path. Do not "reinstall the base package".
 - PAM: keep the password a working fallback in every stack. The gaze rule goes
   in as `sufficient` ahead of `pam_unix`. Do not assign literal `order` numbers
   — offset from a neighbouring rule, since nixpkgs renumbers between releases.
