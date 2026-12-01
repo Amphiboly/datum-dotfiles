@@ -681,11 +681,11 @@ recent history.
 - **Next:** once the server exists, decide whether to restrict the firewall
   to the scraper, and fix the header.
 
-### Nightly upgrade: local-build fallback never tested
+### ~~Nightly upgrade: local-build fallback never tested~~ Tested
 - **Where:** `modules/nixos/nightly-upgrade.nix`, `modules/nixos/remote-builder.nix:25`
-- **What:** the fallback to a local build when nostrum is unreachable has
-  not run for real yet. (This comes from session notes; the repo itself
-  doesn't record it.)
+- ~~The fallback to a local build when nostrum is unreachable has not run
+  for real yet.~~ Tested by Rik with nostrum shut down (reported
+  2026-12-01): the build falls back to datum's own CPU with no issues.
 - ~~The skip-on-battery path, also untested.~~ Seen working twice in the
   journal: 2026-10-14 03:00 and 2026-11-07 17:43, each logging
   "SKIPPED: datum is on battery" and exiting cleanly.
