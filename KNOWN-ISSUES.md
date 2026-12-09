@@ -667,7 +667,7 @@ recent history.
   one exists.
 
 ### Umbriel ignores `default_fullscreen` for sdl-freerdp
-- **Where:** `assets/rik/umbriel.toml:301`, `assets/guest/umbriel.toml:292`
+- **Where:** `home/modules/desktop-integration/umbriel-rik.nix` (window_rule for sdl-freerdp), `assets/guest/umbriel.toml:292`
 - **What:** the window rule uses `default_maximize_to_edges` instead, and
   Ctrl+Alt+Return switches to real fullscreen.
 - **Upstream:** noctalia-dev/umbriel#422, **still open** (last activity
