@@ -1,7 +1,7 @@
 # modules/nixos/remote-builder.nix
 #
-# Offload builds to nostrum (Fedora 44, Nix from Fedora's RPM), reached over
-# Tailscale. datum's i7-8550U (4C/8T, 16 GB) is slow on anything uncached
+# Offload builds to nostrum (NixOS since 2026-12-10, nostrum-config), reached
+# over Tailscale. datum's i7-8550U (4C/8T, 16 GB) is slow on anything uncached
 # (e.g. noctalia, which builds from source now that its input follows our
 # nixpkgs); nostrum's i7-1355U has 1.5x the threads and 4x the RAM.
 # This only applies once datum is installed: nixos-install from the ISO
@@ -13,10 +13,12 @@
 #   1Password agent. It uses a dedicated passphrase-less key, kept in
 #   secrets/datum.yaml as `nostrum-builder-ssh-key` (see
 #   hosts/datum/secrets.nix).
-# - On nostrum the key sits in ~rik/.ssh/authorized_keys with
-#   `restrict,command="/usr/bin/nix-daemon --stdio"`, so all it can do is
-#   speak the Nix daemon protocol -- no shell, no forwarding. rik is in
-#   nostrum's trusted-users, which ssh-ng needs to build and import paths.
+# - On nostrum it logs in as the system user nixremote (nostrum-config's
+#   modules/nixos/build-host.nix), whose only accepted key is this one, with
+#   `restrict,command=".../nix-daemon --stdio"`: all it can do is speak the
+#   Nix daemon protocol -- no shell, no forwarding. nixremote is in
+#   nostrum's trusted-users, which ssh-ng needs to build and import paths;
+#   rik stays untrusted there. (Fedora nostrum used rik, until 2026-12-10.)
 # - nostrum's host key (/etc/ssh/ssh_host_ed25519_key.pub there) is in the
 #   system-wide /etc/ssh/ssh_known_hosts via programs.ssh.knownHosts, which
 #   every ssh client reads: root's, for the nix-daemon, and the users', for
@@ -32,7 +34,7 @@
       {
         hostName = "nostrum.taildad098.ts.net";
         protocol = "ssh-ng";
-        sshUser = "rik";
+        sshUser = "nixremote";
         sshKey = config.sops.secrets."nostrum-builder-ssh-key".path;
         system = "x86_64-linux";
         # nostrum is the daily driver: cap concurrent jobs from datum so a
