@@ -1,5 +1,5 @@
 [accessibility]
-ui_scale = 1.0000000074505806
+ui_scale = 1.0
 
 [bar]
 order = [ "default" ]
@@ -18,7 +18,7 @@ order = [ "default" ]
     margin_edge = 6
     margin_ends = 10
     radius = 4
-    scale = 1.0000000074505806
+    scale = 1.0
     shadow = false
     start = [ "launcher", "group:g3", "spacer_5", "workspaces", "spacer_4", "bar", "spacer_8", "menubar" ]
     thickness = 25
@@ -133,9 +133,15 @@ address = "Great Barrington, MA, USA"
 allow_empty_password = true
 
 [lockscreen_widgets]
-enabled = false
+enabled = true
 schema_version = 2
-widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-2", "lockscreen-login-box@DP-1" ]
+widget_order = [
+    "lockscreen-login-box@eDP-1",
+    "lockscreen-login-box@DP-2",
+    "lockscreen-login-box@DP-1",
+    "lockscreen-widget-0000000000000001",
+    "lockscreen-widget-0000000000000002"
+]
 
     [lockscreen_widgets.grid]
     cell_size = 16
@@ -222,11 +228,11 @@ widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-2", "loc
     [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
     box_height = 196.0
     box_width = 720.0
-    cx = 1097.0
-    cy = 1098.031494140625
+    cx = 1080.0
+    cy = 1201.25
     output = "eDP-1"
-    placement_height = 1234.0
-    placement_width = 2194.0
+    placement_height = 1350.0
+    placement_width = 2160.0
     rotation = 0.0
     type = "login_box"
 
@@ -247,6 +253,44 @@ widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-2", "loc
         show_session_buttons = true
         show_unlock_hint = true
         show_weather = true
+
+    [lockscreen_widgets.widget.lockscreen-widget-0000000000000001]
+    box_height = 0.0
+    box_width = 0.0
+    cx = 1048.0
+    cy = 355.25
+    output = "eDP-1"
+    placement_height = 1350.0
+    placement_width = 2160.0
+    rotation = 0.0
+    type = "clock"
+
+        [lockscreen_widgets.widget.lockscreen-widget-0000000000000001.settings]
+        background = true
+        background_color = "surface"
+        background_opacity = 0.80000000000000004
+        background_padding = 10
+        background_radius = 12
+        center_text = true
+        circle = true
+        clock_style = "digital"
+        color = "on_surface"
+        font_family = ""
+        format = "{:%Y-%m-%d %H:%M:%S}"
+        shadow = true
+        show_seconds = true
+        timezone = ""
+
+    [lockscreen_widgets.widget.lockscreen-widget-0000000000000002]
+    box_height = 0.0
+    box_width = 0.0
+    cx = 1080.0
+    cy = 564.25
+    output = "eDP-1"
+    placement_height = 1350.0
+    placement_width = 2160.0
+    rotation = 0.0
+    type = "weather"
 
 [osd]
 follow_focused_output = true
