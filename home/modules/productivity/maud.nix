@@ -8,6 +8,20 @@
 # The desktop entry claims text/markdown but isn't made the default:
 # that stays with xdg.nix. Its optional ~/.config/maud/config.toml is left
 # to maud.
+#
+# Editor keys, here rather than in the editor modules so they come and go
+# with maud (both modules merge these into their own settings):
+#   vim    <leader>m  (\m): job_start with stoponexit '' so maud outlives
+#          vim, and its I/O to null so vim keeps no channel open to it.
+#   Helix  Space m: upstream's binding; `setsid -f` detaches it likewise.
+# Each press starts another maud window (its docs mention no reuse).
 {pkgs, ...}: {
   home.packages = [(pkgs.callPackage ../../../pkgs/maud {})];
+
+  programs.vim.extraConfig = ''
+    " Open the current file in maud (home/modules/productivity/maud.nix)
+    nnoremap <silent> <leader>m :call job_start(['maud', expand('%:p')], {'in_io': 'null', 'out_io': 'null', 'err_io': 'null', 'stoponexit': '''})<CR>
+  '';
+
+  programs.helix.settings.keys.normal.space.m = ":sh setsid -f maud \"%{buffer_name}\" >/dev/null 2>&1";
 }
