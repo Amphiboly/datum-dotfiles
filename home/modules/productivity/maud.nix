@@ -9,6 +9,14 @@
 # that stays with xdg.nix. Its optional ~/.config/maud/config.toml is left
 # to maud.
 #
+# Fonts: maud's defaults are Inter (body), Inter Display (headings; in
+# Inter 4's Inter.ttc) and JetBrains Mono (code). Without them it falls
+# back to fontconfig's sans-serif/monospace (DejaVu) and says so on
+# stderr. The system's nerd-fonts.jetbrains-mono doesn't count: its
+# family is "JetBrainsMono Nerd Font Mono". Home Manager's fontconfig is
+# on in document-fonts.nix. After a font change, maud's diagram engine
+# wants ~/.cache/mmdr cleared (its manual).
+#
 # Editor keys, here rather than in the editor modules so they come and go
 # with maud (both modules merge these into their own settings):
 #   vim    <leader>m  (\m): job_start with stoponexit '' so maud outlives
@@ -16,7 +24,11 @@
 #   Helix  Space m: upstream's binding; `setsid -f` detaches it likewise.
 # Each press starts another maud window (its docs mention no reuse).
 {pkgs, ...}: {
-  home.packages = [(pkgs.callPackage ../../../pkgs/maud {})];
+  home.packages = [
+    (pkgs.callPackage ../../../pkgs/maud {})
+    pkgs.inter
+    pkgs.jetbrains-mono
+  ];
 
   programs.vim.extraConfig = ''
     " Open the current file in maud (home/modules/productivity/maud.nix)
