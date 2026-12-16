@@ -3,10 +3,18 @@
 # libvirt/QEMU for a Windows 11 Pro guest (Quicken, Word, Excel). Added
 # 2026-12-15; tried on datum first, the real guest is on nostrum.
 #
-# - Windows 11 wants UEFI with Secure Boot and a TPM 2.0. QEMU ships the
-#   OVMF images (the Secure Boot variant with Microsoft's keys among them)
-#   and libvirt finds them through /run/libvirt/nix-ovmf; swtpm emulates
+# - Windows 11 wants UEFI with Secure Boot and a TPM 2.0; swtpm emulates
 #   the TPM, its state under /var/lib/libvirt/swtpm/<uuid>.
+# - Firmware: the NixOS module gives libvirt only the firmware descriptors
+#   of virtualisation.libvirtd.qemu.package (/var/lib/qemu/firmware, files
+#   linked in /run/libvirt/nix-ovmf). QEMU's own edk2 builds have Secure
+#   Boot but no variable store with Microsoft's keys, so a guest got Secure
+#   Boot firmware with nothing enrolled (setup mode; Windows says Secure
+#   Boot is off). Found on datum's test guest 2026-12-16. qemuWithMsKeys
+#   below is QEMU plus nixpkgs' OVMFFull with Microsoft's keys enrolled and
+#   its descriptor, named 40-… so libvirt prefers it over QEMU's 50-/60-…
+#   for every UEFI guest; virt-manager's Windows 11 defaults then come out
+#   with `enrolled-keys` yes.
 # - Windows licence: the laptop's OEM key is in the ACPI MSDM table. A
 #   copy readable by QEMU is put at /var/lib/libvirt/MSDM.bin at each boot,
 #   and the domain XML hands it to the guest with
@@ -44,9 +52,37 @@
     } ''
       xorriso -as mkisofs -quiet -J -R -V virtio-win -o $out ${pkgs.virtio-win}
     '';
+
+  # See "Firmware" in the header. A symlinkJoin, so the QEMU binaries are
+  # unchanged (no rebuild); the descriptor points into $out, which the
+  # module rewrites to /run/libvirt/nix-ovmf like QEMU's own.
+  ovmfMs = pkgs.OVMFFull.fd;
+  qemuWithMsKeys = pkgs.symlinkJoin {
+    name = "qemu-ms-keys-${pkgs.qemu.version}";
+    inherit (pkgs.qemu) version;
+    paths = [pkgs.qemu];
+    nativeBuildInputs = [pkgs.jq];
+    postBuild = ''
+      # QEMU's own descriptors name the qemu store path; the module expects
+      # every one to name this package's, so rewrite them to $out.
+      for f in $out/share/qemu/firmware/*.json; do
+        t=$(readlink -f "$f"); rm "$f"
+        sed "s|${pkgs.qemu}/|$out/|g" "$t" > "$f"
+      done
+      ln -s ${ovmfMs}/FV/OVMF_CODE.fd $out/share/qemu/ovmf-x86_64-ms-code.fd
+      ln -s ${ovmfMs}/FV/OVMF_VARS.ms.fd $out/share/qemu/ovmf-x86_64-ms-vars.fd
+      jq --arg code $out/share/qemu/ovmf-x86_64-ms-code.fd \
+         --arg vars $out/share/qemu/ovmf-x86_64-ms-vars.fd \
+         '.mapping.executable.filename = $code
+          | .mapping."nvram-template".filename = $vars' \
+         ${ovmfMs}/share/qemu/firmware/40-edk2-x86_64-sb-enrolled.json \
+         > $out/share/qemu/firmware/40-ovmf-x86_64-ms-keys.json
+    '';
+  };
 in {
   virtualisation.libvirtd = {
     enable = true;
+    qemu.package = qemuWithMsKeys;
     # No guest starts with the laptop: an idle Windows still costs battery.
     onBoot = "ignore";
     onShutdown = "shutdown";
