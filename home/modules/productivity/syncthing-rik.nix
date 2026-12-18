@@ -7,6 +7,10 @@ _: {
   services.syncthing.settings = {
     devices.nostrum = {
       id = "YC3LO7V-H6HNGB5-NU2DKBE-KCJATID-MFOTKJO-AQZG6RU-HCBYG4P-RZ3J5QO";
+      # Tailnet address only (2026-12-17). nostrum opens 22000 on tailscale0
+      # alone, so "dynamic" made datum dial nostrum's LAN address and fill
+      # nostrum's kernel log with refused connections (thousands an evening).
+      addresses = ["tcp://nostrum.taildad098.ts.net:22000"];
     };
 
     folders.projects = {
